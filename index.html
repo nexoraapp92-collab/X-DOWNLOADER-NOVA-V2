@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Nova Downloader</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{
+  min-height:100vh;
+  background:radial-gradient(circle at top,#2d0052,#050008);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  color:white;
+}
+.box{
+  width:90%;
+  max-width:430px;
+  background:rgba(10,0,20,.9);
+  border:2px solid #b517ff;
+  border-radius:18px;
+  padding:30px 25px;
+  text-align:center;
+  box-shadow:0 0 20px #b517ff,0 0 40px #7209b7;
+}
+h1{
+  color:#d000ff;
+  text-shadow:0 0 12px #d000ff;
+  margin-bottom:8px;
+}
+p{font-size:14px;color:#ccc;margin-bottom:18px}
+input{
+  width:100%;
+  padding:12px;
+  border-radius:10px;
+  border:1px solid #7209b7;
+  background:#0b0015;
+  color:white;
+  margin-bottom:15px;
+}
+button{
+  width:100%;
+  padding:12px;
+  border:none;
+  border-radius:25px;
+  background:linear-gradient(90deg,#7209b7,#d000ff);
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+  box-shadow:0 0 15px #d000ff;
+}
+.result{margin-top:18px;font-size:14px;color:#aaa}
+a{color:#d000ff}
+footer{margin-top:25px;font-size:12px;color:#aaa}
+footer span{color:#d000ff;text-shadow:0 0 8px #d000ff}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+  <h1>Nova Downloader</h1>
+  <p>TikTok • YouTube • Instagram • Sosmed Lainnya</p>
+
+  <input type="text" id="url" placeholder="Tempel link video di sini">
+  <button onclick="download()">DOWNLOAD</button>
+
+  <div class="result" id="result"></div>
+
+  <footer>Powered By <span>Nova</span></footer>
+</div>
+
+<script>
+function download(){
+  const url = document.getElementById("url").value.trim();
+  const result = document.getElementById("result");
+
+  if(!url){
+    result.innerHTML = "❌ URL tidak boleh kosong";
+    return;
+  }
+
+  result.innerHTML = "⏳ Memproses video...";
+
+  // =========================
+  // AUTO DETECT PLATFORM
+  // =========================
+  if(url.includes("tiktok.com")){
+    // TikTok API
+    fetch("https://tikwm.com/api/?url=" + encodeURIComponent(url))
+    .then(r => r.json())
+    .then(d => {
+      if(d.data && d.data.play){
+        result.innerHTML = `
+          ✅ TikTok terdeteksi<br><br>
+          <a href="${d.data.play}" target="_blank">▶ Download Video</a>
+        `;
+      }else{
+        result.innerHTML = "❌ Gagal ambil TikTok";
+      }
+    });
+  } else {
+    // YouTube, Instagram, dll (Cobalt API)
+    fetch("https://api.cobalt.tools/api/json",{
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        "Accept":"application/json"
+      },
+      body:JSON.stringify({
+        url: url,
+        vCodec: "h264",
+        vQuality: "720",
+        aFormat: "mp3",
+        isAudioOnly: false
+      })
+    })
+    .then(r=>r.json())
+    .then(d=>{
+      if(d.url){
+        result.innerHTML = `
+          ✅ Video siap<br><br>
+          <a href="${d.url}" target="_blank">▶ Download Video</a>
+        `;
+      }else{
+        result.innerHTML = "❌ Link tidak didukung";
+      }
+    })
+    .catch(()=>{
+      result.innerHTML = "⚠️ Error API";
+    });
+  }
+}
+</script>
+
+</body>
+</html>
